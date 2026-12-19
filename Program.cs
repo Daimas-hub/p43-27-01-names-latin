@@ -1,3 +1,5 @@
+using System.Text;
+
 class Program
 {
     // 1) Один символ латиницей по таблице Alphabet (файл Alphabet.cs):
@@ -7,16 +9,34 @@ class Program
     //    - символа нет в таблице (пробел, дефис, цифра, латинская буква) → сам символ строкой: '-' → "-".
     static string LatinLetter(char c)
     {
-        // TODO: напишите решение здесь
-        return "";
+        char lower = char.ToLowerInvariant(c);
+        int index = Array.IndexOf(Alphabet.Cyrillic, lower);
+
+        if (index < 0)
+            return c.ToString();
+
+        string latin = Alphabet.Latin[index];
+        if (string.IsNullOrEmpty(latin))
+            return "";
+
+        if (char.IsUpper(c))
+            return char.ToUpperInvariant(latin[0]) + latin.Substring(1);
+
+        return latin;
     }
 
     // 2) Вся строка латиницей: каждый символ через LatinLetter.
     // Пример: "Ахметова Айгерим Болатқызы" → "Akhmetova Aigerim Bolatkyzy"
     static string ToLatin(string text)
     {
-        // TODO: напишите решение здесь
-        return "";
+        if (string.IsNullOrEmpty(text))
+            return "";
+
+        StringBuilder sb = new StringBuilder(text.Length);
+        foreach (char c in text)
+            sb.Append(LatinLetter(c));
+
+        return sb.ToString();
     }
 
     // 3) Фамилии (первые слова ФИО) кириллицей разные, а латиницей одинаковые.
@@ -24,8 +44,13 @@ class Program
     //         "Ким Анна Сергеевна" и "Ким Алексей Викторович" → false (фамилии одинаковые и кириллицей)
     static bool SameInLatin(string fullName1, string fullName2)
     {
-        // TODO: напишите решение здесь
-        return false;
+        string surname1 = GetSurname(fullName1);
+        string surname2 = GetSurname(fullName2);
+
+        if (surname1 == surname2)
+            return false;
+
+        return ToLatin(surname1) == ToLatin(surname2);
     }
 
     // 4) Выведите все пары студентов из names, для которых SameInLatin = true, по одной строке:
@@ -33,7 +58,26 @@ class Program
     //    Каждую пару один раз: names[i] и names[j] при i < j, в порядке списка.
     static void PrintSameInLatin(string[] names)
     {
-        // TODO: напишите решение здесь
+        for (int i = 0; i < names.Length; i++)
+        {
+            for (int j = i + 1; j < names.Length; j++)
+            {
+                if (SameInLatin(names[i], names[j]))
+                {
+                    string latinSurname = ToLatin(GetSurname(names[i]));
+                    Console.WriteLine($"{names[i]} и {names[j]}: {latinSurname}");
+                }
+            }
+        }
+    }
+
+    static string GetSurname(string fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName))
+            return "";
+
+        string[] parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length > 0 ? parts[0] : "";
     }
 
     static void Main(string[] args)
