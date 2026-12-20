@@ -10,7 +10,7 @@ class Program
     static string LatinLetter(char c)
     {
         char lower = char.ToLowerInvariant(c);
-        int index = Array.IndexOf(Alphabet.Cyrillic, lower);
+        int index = Alphabet.Cyrillic.IndexOf(lower);
 
         if (index < 0)
             return c.ToString();
